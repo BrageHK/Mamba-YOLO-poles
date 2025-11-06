@@ -1,0 +1,6 @@
+train: /cluster/projects/vc/courses/TDT17/ad/Poles2025/roadpoles_v1/train/images
+val: /cluster/projects/vc/courses/TDT17/ad/Poles2025/roadpoles_v1/valid/images
+test: /cluster/projects/vc/courses/TDT17/ad/Poles2025/roadpoles_v1/test/images
+
+nc: 1
+names: ['pole']

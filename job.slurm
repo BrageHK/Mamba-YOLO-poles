@@ -43,4 +43,4 @@ pip install uv --user
 DATA_PATH=${DATA_PATHS[$SLURM_ARRAY_TASK_ID]}
 OUTPUT_DIR=${OUTPUT_DIRS[$SLURM_ARRAY_TASK_ID]}
 
-uv run mbyolo_train.py --data "$DATA_PATH" --batch_size 32 --task train --device 0 --workers 16 --amp --config ultralytics/cfg/models/mamba-yolo/Mamba-YOLO-T.yaml --epochs 500 --optimizer SGD --project "$OUTPUT_DIR"
+uv run mbyolo_train.py --data "$DATA_PATH" --batch_size 32 --task train --device 0 --workers 32 --amp --config ultralytics/cfg/models/mamba-yolo/Mamba-YOLO-T.yaml --epochs 500 --optimizer SGD --project "$OUTPUT_DIR"

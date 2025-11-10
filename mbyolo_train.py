@@ -1,6 +1,10 @@
 from ultralytics import YOLO
 import argparse
 import os
+from datetime import datetime
+
+from codecarbon import EmissionsTracker
+
 
 ROOT = os.path.abspath('.') + "/"
 
@@ -41,12 +45,38 @@ if __name__ == '__main__':
         "single_cls": True,
         "patience": 100,
         "cache": True,
-        "lr0": 0.005
+        "lr0": 0.005,
+        "imgsz": 720
     }
     model_conf = ROOT + opt.config
-    task_type = {
-        "train": YOLO(model_conf).train(**args),
-        "val": YOLO(model_conf).val(**args),
-        #"test": YOLO(model_conf).test(**args),
-    }
-    task_type.get(task)
+
+    # Create unique emissions tracking configuration
+    # Use SLURM job ID and array task ID if available, otherwise use timestamp
+    job_id = os.environ.get('SLURM_JOB_ID', 'local')
+    array_task_id = os.environ.get('SLURM_ARRAY_TASK_ID', '0')
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    # Create a unique project name based on dataset
+    dataset_name = os.path.basename(os.path.dirname(opt.data))
+    project_name = f"mamba-yolo_{dataset_name}_job{job_id}_task{array_task_id}"
+
+    # Set emissions output directory to match the training output directory
+    emissions_dir = os.path.join(ROOT, opt.project, "emissions")
+    os.makedirs(emissions_dir, exist_ok=True)
+
+    # Initialize tracker with unique configuration
+    tracker = EmissionsTracker(
+        project_name=project_name,
+        output_dir=emissions_dir,
+        output_file=f"emissions_job{job_id}_task{array_task_id}_{timestamp}.csv"
+    )
+    tracker.start()
+    try:
+        task_type = {
+            "train": YOLO(model_conf).train(**args),
+            "val": YOLO(model_conf).val(**args),
+            #"test": YOLO(model_conf).test(**args),
+        }
+        task_type.get(task)
+    finally:
+        tracker.stop()
